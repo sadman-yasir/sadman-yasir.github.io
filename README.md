@@ -19,7 +19,7 @@ Plain HTML, CSS and JavaScript. There is no build step: edit a file, commit it, 
 - **Change your photo:** upload a new picture named `portrait.webp`, about 800 pixels wide.
 - **Add a project:** in `index.html`, copy one `<article class="proj ...">` block and change its words, picture and link.
 - **Add a lab skill:** in `techniques.js`, copy one entry and change its name and sentence.
-- **Change the web address:** if your GitHub username or domain changes, replace `shadow-man-123.github.io` in `index.html`.
+- **Change the web address:** if your GitHub username or domain changes, replace `sadman-yasir.github.io` in `index.html`.
 
 ## Credits
 
