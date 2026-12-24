@@ -13,11 +13,12 @@ window.Lattice = (() => {
   const api = { sample: () => 0, slope: () => 0, pulse() {}, setMotion() {}, step() {}, ok: false };
   if (!gl) { root.classList.add('no-webgl'); return api; }
 
-  // ---------- colours for each kind of section (r, g, b, strength) ----------
+  // ---------- colours for each kind of section, made from the site colours (r, g, b, strength) ----------
+  const C = Colours, mix = C.mix;
   const PALETTES = {
-    cobalt: { shade: [.03, .06, .46, .40], light: [.55, .69, 1, .30], glint: [.80, .88, 1, 1], la: [.60, .71, 1, .62], er: [1, .38, .65, 1], line: [.80, .87, 1, .22] },
-    deep:   { shade: [.00, .01, .10, .30], light: [.24, .38, 1, .10], glint: [.55, .70, 1, .9], la: [.27, .37, .85, .26], er: [1, .37, .64, .50], line: [.45, .58, 1, .11] },
-    frost:  { shade: [.30, .42, .96, .055], light: [1, 1, 1, .50], glint: [1, 1, 1, .9], la: [.70, .78, 1, .26], er: [1, .50, .72, .45], line: [.30, .42, 1, .07] },
+    main:  { shade: [...mix(C.field, C.deep, .85), .42], light: [...mix(C.field, C.quiet, .80), .20], glint: [...mix(C.quiet, C.white, .38), .95], la: [...mix(C.field, C.quiet, .70), .58], er: [...C.accent, 1], line: [...mix(C.quiet, C.white, .25), .16] },
+    deep:  { shade: [...mix(C.deep, C.black, .7), .34], light: [...mix(C.deep, C.quiet, .55), .12], glint: [...C.quiet, .85], la: [...mix(C.deep, C.quiet, .45), .32], er: [...C.accent, .46], line: [...C.quiet, .09] },
+    light: { shade: [...mix(C.light, C.ink, .5), .075], light: [...C.white, .75], glint: [...C.white, .9], la: [...mix(C.light, C.ink, .16), .36], er: [...mix(C.accent, C.light, .1), .50], line: [...C.ink, .06] },
   };
   const NAMES = Object.keys(PALETTES), MAX = 8;
 
@@ -43,7 +44,7 @@ window.Lattice = (() => {
     vec3 h=normalize(l+vec3(0,0,1)); float spec=pow(max(dot(n,h),0.),26.);
     float e=clamp(abs(vU),0.,1.4);
     vec4 c=vec4(0);
-    float boost=1.+e*(d>0.?2.6:1.5); float a=d>0.?uLight[s].a*d*1.5*boost:uShade[s].a*-d*1.25*boost; a=min(a,.9); vec3 rgb=d>0.?uLight[s].rgb:uShade[s].rgb;
+    float boost=1.+e*(d>0.?3.2:1.1); float a=d>0.?uLight[s].a*d*1.5*boost:uShade[s].a*-d*1.25*boost; a=min(a,.9); vec3 rgb=d>0.?uLight[s].rgb:uShade[s].rgb;
     c=vec4(rgb*a,a);
     float g=uGlint[s].a*(spec*(.05+e*1.7)+max(vU,0.)*.42); g=clamp(g,0.,.92);
     c=c*(1.-g)+vec4(uGlint[s].rgb*g,g);
@@ -160,9 +161,9 @@ window.Lattice = (() => {
 
   // ---------- which colour field is where on screen ----------
   let barRect = null, fields = [], quiets = [];           // positions on the page, refreshed only when the layout changes
-  const place = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width / 2, h: r.height / 2, pal: NAMES.indexOf(el.dataset.field) }; };
+  const place = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width / 2, h: r.height / 2, pal: NAMES.indexOf(el.dataset.tone) }; };
   function measure() {
-    fields = [...document.querySelectorAll('[data-field]')].map(place);
+    fields = [...document.querySelectorAll('[data-tone]')].map(place);
     quiets = [...document.querySelectorAll('[data-quiet]')].map(place);
     const nav = document.querySelector('.bar nav').getBoundingClientRect(); barRect = nav.width && nav.height < 90 ? [nav.left + nav.width / 2, nav.top + nav.height / 2, nav.width / 2, nav.height / 2] : null;
   }

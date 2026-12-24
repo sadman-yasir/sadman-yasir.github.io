@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Sadman Yasir, materials and metallurgical engineering graduate from BUET, Bangladesh. Explore his paper on erbium-substituted LaFeO3 nanoparticles in an interactive 3D crystal, plus projects and lab skills.">
 <meta name="author" content="Sadman Yasir">
-<meta name="theme-color" content="#1c40ff">
+<meta name="theme-color" content="#1f3b54">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sadman Yasir, materials engineer">
 <meta property="og:description" content="I make materials, look inside them and test what they can do. See the paper as an interactive 3D crystal.">
@@ -14,10 +14,10 @@
 <meta property="og:url" content="https://sadman-yasir.github.io/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://sadman-yasir.github.io/">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="anybody.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Person","@id":"https://sadman-yasir.github.io/#me","name":"Sadman Yasir","url":"https://sadman-yasir.github.io/","jobTitle":"Materials and Metallurgical Engineering graduate","email":"mailto:sadmanyasiredu@gmail.com","alumniOf":{"@type":"CollegeOrUniversity","name":"Bangladesh University of Engineering and Technology"},"sameAs":["https://www.linkedin.com/in/sadman-yasir/"]},
@@ -29,7 +29,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <canvas id="lattice" aria-hidden="true"></canvas>
 
-<header class="bar" data-on="cobalt">
+<header class="bar" data-on="main">
   <a class="brand" href="#top">Sadman Yasir</a>
   <button class="menu" aria-expanded="false" aria-controls="links">Menu</button>
   <nav id="links" aria-label="Main">
@@ -45,7 +45,7 @@
 <main id="main">
 
 <!-- ============ first screen ============ -->
-<section id="top" class="hero" data-field="cobalt">
+<section id="top" class="hero" data-tone="main">
   <div class="in">
     <h1 class="name" aria-label="Sadman Yasir">
       <span class="line" aria-hidden="true"><b>S</b><b>a</b><b>d</b><b>m</b><b>a</b><b>n</b></span>
@@ -65,7 +65,7 @@
 </section>
 
 <!-- ============ the paper ============ -->
-<section id="paper" class="paper" data-field="deep">
+<section id="paper" class="paper" data-tone="deep">
   <div class="in">
     <div class="head" data-quiet>
       <h2>Swap one lanthanum atom in five for erbium, and this crystal stores 32% more charge.</h2>
@@ -120,7 +120,7 @@
         <p>My part: investigation, data curation and writing the original draft with my co-authors.</p>
       </div>
       <div class="acts">
-        <a class="btn pink" href="https://doi.org/10.1039/d6ra04225b" target="_blank" rel="noopener">Read the paper, free</a>
+        <a class="btn accent" href="https://doi.org/10.1039/d6ra04225b" target="_blank" rel="noopener">Read the paper, free</a>
         <button class="btn line" type="button" data-copy="cite">Copy citation</button>
         <button class="btn line" type="button" data-copy="bib">Copy BibTeX</button>
       </div>
@@ -129,7 +129,7 @@
 </section>
 
 <!-- ============ about ============ -->
-<section id="about" class="about" data-field="frost">
+<section id="about" class="about" data-tone="light">
   <div class="in">
     <figure class="me">
       <img src="portrait.webp" width="775" height="977" alt="Sadman Yasir in a dark suit, smiling and holding his blue bound thesis" loading="lazy">
@@ -146,7 +146,7 @@
 </section>
 
 <!-- ============ projects ============ -->
-<section id="projects" class="projects" data-field="frost">
+<section id="projects" class="projects" data-tone="light">
   <div class="in">
     <h2 data-quiet>Other projects</h2>
     <article class="proj weld">
@@ -181,7 +181,7 @@
 </section>
 
 <!-- ============ lab skills ============ -->
-<section id="skills" class="skills" data-field="cobalt">
+<section id="skills" class="skills" data-tone="main">
   <div class="in">
     <div class="head">
       <h2>Lab skills</h2>
@@ -204,33 +204,48 @@
 </section>
 
 <!-- ============ education ============ -->
-<section id="education" class="edu" data-field="frost">
+<section id="education" class="edu" data-tone="light">
   <div class="in">
     <h2 data-quiet>Education and training</h2>
     <div class="rows" data-quiet>
       <article>
-        <h3>B.Sc. in Materials and Metallurgical Engineering</h3>
-        <p>Bangladesh University of Engineering and Technology (BUET)</p>
-        <p class="gpa">CGPA <b>3.53</b> out of 4.00, averaging <b>3.76</b> over the last four semesters</p>
-        <p>Thesis: Erbium-Substituted LaFeO<sub>3</sub> Nanostructured Perovskites as Pseudocapacitive Electrode Materials for Energy Storage</p>
-        <p>University Stipend Scholarship, four times. Technical Scholarship, four times.</p>
+        <img class="logo" src="logo-buet.webp" width="300" height="300" alt="BUET logo" loading="lazy">
+        <div class="what">
+          <h3>B.Sc. in Materials and Metallurgical Engineering</h3>
+          <p>Bangladesh University of Engineering and Technology (BUET)</p>
+        </div>
+        <div class="how">
+          <p class="gpa">CGPA <b>3.53</b> out of 4.00, averaging <b>3.76</b> over the last four semesters</p>
+          <p>Thesis: Erbium-Substituted LaFeO<sub>3</sub> Nanostructured Perovskites as Pseudocapacitive Electrode Materials for Energy Storage</p>
+          <p>University Stipend Scholarship, four times<br>Technical Scholarship, four times</p>
+        </div>
       </article>
       <article>
-        <h3>Higher Secondary Certificate (high school)</h3>
-        <p>Birshrestha Noor Mohammad Public College</p>
-        <p class="gpa">GPA <b>5.00</b> out of 5.00</p>
+        <img class="logo" src="logo-bnmpc.webp" width="300" height="300" alt="BNMPC logo" loading="lazy">
+        <div class="what">
+          <h3>Higher Secondary Certificate (high school)</h3>
+          <p>Birshrestha Noor Mohammad Public College (BNMPC)</p>
+        </div>
+        <div class="how">
+          <p class="gpa">GPA <b>5.00</b> out of 5.00</p>
+        </div>
       </article>
       <article>
-        <h3>Industrial training</h3>
-        <p>GPH Ispat and the Bangladesh Industrial Technical Assistance Centre (BITAC)</p>
-        <p>Steel production, quality control, industrial processes, automation and process improvement.</p>
+        <img class="logo" src="logo-gph.webp" width="300" height="300" alt="GPH Ispat logo" loading="lazy">
+        <div class="what">
+          <h3>Industrial training</h3>
+          <p>GPH Ispat and the Bangladesh Industrial Technical Assistance Centre (BITAC)</p>
+        </div>
+        <div class="how">
+          <p>Steel production, quality control, industrial processes, automation and process improvement.</p>
+        </div>
       </article>
     </div>
   </div>
 </section>
 
 <!-- ============ contact ============ -->
-<section id="contact" class="contact" data-field="cobalt">
+<section id="contact" class="contact" data-tone="main">
   <div class="in">
     <h2>Get in touch</h2>
     <p class="mail" data-quiet><a href="mailto:sadmanyasiredu@gmail.com">sadmanyasiredu@gmail.com</a></p>
@@ -246,9 +261,10 @@
 <dialog class="zoom" aria-label="Figure"><form method="dialog"><button class="btn">Close</button></form><img alt=""><p></p></dialog>
 <div class="toast" role="status"></div>
 
-<script src="lattice.js"></script>
-<script src="crystal.js"></script>
-<script src="techniques.js"></script>
-<script src="main.js"></script>
+<script src="colours.js?v=3"></script>
+<script src="lattice.js?v=3"></script>
+<script src="crystal.js?v=3"></script>
+<script src="techniques.js?v=3"></script>
+<script src="main.js?v=3"></script>
 </body>
 </html>

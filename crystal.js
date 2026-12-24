@@ -65,28 +65,28 @@ window.Crystal = (() => {
   uniform mat4 uP; uniform mat4 uV; out vec2 q; out vec3 c; out float r; out vec4 col; out float glow;
   void main(){ q=aQ*2.2; vec4 v=uV*vec4(aBall.xyz,1.); c=v.xyz; r=aBall.w; col=aCol; glow=aGlow; v.xy+=q*r; gl_Position=uP*v; }`,
   `#version 300 es
-  precision highp float; in vec2 q; in vec3 c; in float r; in vec4 col; in float glow; uniform mat4 uP; uniform float uPass; uniform vec2 uFog; out vec4 o;
+  precision highp float; in vec2 q; in vec3 c; in float r; in vec4 col; in float glow; uniform mat4 uP; uniform float uPass; uniform vec2 uFog; uniform vec3 uShadow; uniform vec3 uRim; uniform vec3 uFar; out vec4 o;
   void main(){ float d=length(q); float aa=fwidth(d);
     float fog=smoothstep(uFog.x,uFog.y,-c.z);
     if(uPass>.5){ if(glow<=.001) discard; float g=exp(-max(d-1.,0.)*2.2)*(1.-smoothstep(1.5,2.2,d))*glow*(1.-fog*.7); if(d<1.) g*=.25; o=vec4(col.rgb*g,g*.2); gl_FragDepth=gl_FragCoord.z; return; }
     float a=1.-smoothstep(1.-aa*1.2,1.,d); if(a<.02) discard;
     float z=sqrt(max(1.-d*d,0.)); vec3 n=vec3(q,z); vec3 l=normalize(vec3(-.5,.75,.62)); vec3 l2=normalize(vec3(.8,-.3,.35));
     float k=max(dot(n,l),0.); vec3 h=normalize(l+vec3(0,0,1)); float s=pow(max(dot(n,h),0.),70.); float rim=pow(1.-z,2.6);
-    vec3 rgb=mix(col.rgb*vec3(.20,.27,.62),col.rgb,smoothstep(0.,1.,k))+col.rgb*.10*max(dot(n,l2),0.)+vec3(.26,.40,1.)*rim*.50+s*.42; rgb=mix(rgb,col.rgb*1.25+.12,glow*.45);
-    rgb=mix(rgb,vec3(.035,.06,.27),fog*.80);
+    vec3 rgb=mix(col.rgb*uShadow,col.rgb,smoothstep(0.,1.,k))+col.rgb*.10*max(dot(n,l2),0.)+uRim*rim*.50+s*.42; rgb=mix(rgb,col.rgb*1.25+.12,glow*.45);
+    rgb=mix(rgb,uFar,fog*.80);
     vec4 p=uP*vec4(c+n*r,1.); gl_FragDepth=p.z/p.w*.5+.5; o=vec4(rgb*a*col.a,a*col.a); }`);
   const face = program(`#version 300 es
   layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aB; layout(location=3) in float aG;
   uniform mat4 uP; uniform mat4 uV; out vec3 n; out vec3 b; out vec3 v; out float g;
   void main(){ vec4 p=uV*vec4(aP,1.); v=p.xyz; n=mat3(uV)*aN; b=aB; g=aG; gl_Position=uP*p; }`,
   `#version 300 es
-  precision highp float; in vec3 n; in vec3 b; in vec3 v; in float g; uniform vec2 uFog; out vec4 o;
+  precision highp float; in vec3 n; in vec3 b; in vec3 v; in float g; uniform vec2 uFog; uniform vec3 uLo; uniform vec3 uHi; uniform vec3 uEdge; out vec4 o;
   void main(){ vec3 N=normalize(n); vec3 E=normalize(-v); if(dot(N,E)<0.) N=-N; vec3 l=normalize(vec3(-.5,.75,.62)); vec3 h=normalize(l+E);
     float k=max(dot(N,l),0.), s=pow(max(dot(N,h),0.),34.), f=pow(1.-max(dot(N,E),0.),2.); float fog=smoothstep(uFog.x,uFog.y,-v.z);
     vec3 w=fwidth(b); vec3 e=smoothstep(w*.35,w*1.5,b); float line=1.-min(min(e.x,e.y),e.z);
-    vec3 rgb=mix(vec3(.10,.22,.95),vec3(.42,.60,1.),k); float a=.16+.17*k+.12*f;
-    vec4 c=vec4(rgb*a,a); float sp=clamp(s*.75+g*.5,0.,.85); c=c*(1.-sp*.6)+vec4(vec3(.86,.92,1.)*sp,sp*.6);
-    float la=line*.60; c=c*(1.-la)+vec4(vec3(.66,.78,1.)*la,la); o=c*(1.-fog*.78); }`);
+    vec3 rgb=mix(uLo,uHi,k); float a=.16+.17*k+.12*f;
+    vec4 c=vec4(rgb*a,a); float sp=clamp(s*.75+g*.5,0.,.85); c=c*(1.-sp*.6)+vec4(mix(uEdge,vec3(1.),.6)*sp,sp*.6);
+    float la=line*.60; c=c*(1.-la)+vec4(uEdge*la,la); o=c*(1.-fog*.78); }`);
 
   const q = gl.createBuffer(), bb = gl.createBuffer(), fb = gl.createBuffer(), va = gl.createVertexArray(), vf = gl.createVertexArray();
   gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, q); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -96,7 +96,10 @@ window.Crystal = (() => {
   [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 1, 36]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, o); });
 
   // ---------- state ----------
-  const COL = { la: [.78, .85, 1, 1], er: [1, .33, .62, 1], fe: [.10, .30, .98, 1], o: [.62, .92, .98, 1] };
+  const C = Colours, tint = C.mix;
+  const vivid = (c, k) => { const g = (c[0] + c[1] + c[2]) / 3; return c.map(v => Math.max(0, Math.min(1, g + (v - g) * k))); };   // same colour, a little richer
+  const COL = { la: [...tint(C.quiet, C.white, .55), 1], er: [...vivid(C.accent, 1.45), 1], fe: [...vivid(tint(C.field, C.quiet, .34), 1.7), 1], o: [...tint(C.quiet, C.white, .80), 1] };
+  const TINT = { shadow: tint(C.field, C.white, .06), rim: tint(C.field, C.quiet, .55), far: tint(C.deep, C.field, .30), lo: vivid(tint(C.field, C.quiet, .12), 1.35), hi: vivid(tint(C.quiet, C.white, .06), 1.5), edge: tint(C.quiet, C.white, .35) };
   const LEVELS = [0, 4, 8, 12];
   let from = 0, to = 0, mix = 1, spin = -.52, tilt = .30, vs = 0, vt = 0, time = 0, W = 1, H = 1, dpr = 1, pulse = 9, pulseAt = [0, 0, 0], drag = null, clumpAmt = 0, moving = true, visible = false, dirty = true;
   const er = A.map(() => 0), flash = A.map(() => 0);
@@ -127,7 +130,7 @@ window.Crystal = (() => {
     const pf = Fe.map(pos), po = O.map(pos), pa = A.map(pos);
     pf.forEach(p => add(p, .46, COL.fe, p.w * .8)); po.forEach(p => add(p, .24, COL.o, p.w));
     pa.forEach((p, i) => { const e = er[i], c = COL.la.map((v, k) => v + (COL.er[k] - v) * e); add(p, .74 - .12 * e + flash[i] * .20, c, e * .26 + flash[i] * .8 + p.w * .8); });
-    const g = ease(clumpAmt); if (g > .01) clump.forEach((c, i) => { const k = Math.max(0, Math.min(1, g * 1.7 - i / clump.length * .7)); if (k > 0) add(c.p, [.74, .62, .62, .30][c.kind] * k, c.kind === 1 ? [.86, .25, .47, 1] : c.kind === 3 ? [.55, .62, .80, 1] : [.58, .60, .74, 1], 0); });
+    const g = ease(clumpAmt); if (g > .01) clump.forEach((c, i) => { const k = Math.max(0, Math.min(1, g * 1.7 - i / clump.length * .7)); if (k > 0) add(c.p, [.74, .62, .62, .30][c.kind] * k, c.kind === 1 ? [...tint(COL.er.slice(0, 3), C.black, .22), 1] : c.kind === 3 ? [...tint(C.quiet, C.field, .35), 1] : [...tint(C.quiet, C.field, .22), 1], 0); });
     const tri = [];
     octa.forEach((ids, n) => { const c = pf[n], v = ids.map(i => po[i]);
       for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) for (let d = b + 1; d < 6; d++) {
@@ -138,10 +141,10 @@ window.Crystal = (() => {
       } });
     const fog = [eye - 3, eye + 13];
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST);
-    const n = balls.length / 9; gl.useProgram(ball.id); gl.uniformMatrix4fv(ball.u('uP'), false, P); gl.uniformMatrix4fv(ball.u('uV'), false, V); gl.uniform2f(ball.u('uFog'), ...fog);
+    const n = balls.length / 9; gl.useProgram(ball.id); gl.uniformMatrix4fv(ball.u('uP'), false, P); gl.uniformMatrix4fv(ball.u('uV'), false, V); gl.uniform2f(ball.u('uFog'), ...fog); gl.uniform3f(ball.u('uShadow'), ...TINT.shadow); gl.uniform3f(ball.u('uRim'), ...TINT.rim); gl.uniform3f(ball.u('uFar'), ...TINT.far);
     gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(balls), gl.DYNAMIC_DRAW);
     gl.depthMask(true); gl.uniform1f(ball.u('uPass'), 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
-    gl.depthMask(false); gl.useProgram(face.id); gl.uniformMatrix4fv(face.u('uP'), false, P); gl.uniformMatrix4fv(face.u('uV'), false, V); gl.uniform2f(face.u('uFog'), ...fog);
+    gl.depthMask(false); gl.useProgram(face.id); gl.uniformMatrix4fv(face.u('uP'), false, P); gl.uniformMatrix4fv(face.u('uV'), false, V); gl.uniform2f(face.u('uFog'), ...fog); gl.uniform3f(face.u('uLo'), ...TINT.lo); gl.uniform3f(face.u('uHi'), ...TINT.hi); gl.uniform3f(face.u('uEdge'), ...TINT.edge);
     gl.bindVertexArray(vf); gl.bindBuffer(gl.ARRAY_BUFFER, fb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(tri), gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 10);
     gl.useProgram(ball.id); gl.bindVertexArray(va); gl.uniform1f(ball.u('uPass'), 1); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.depthMask(true);
     label(pa, pf, po, g);

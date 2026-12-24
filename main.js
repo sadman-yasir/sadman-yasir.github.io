@@ -86,15 +86,15 @@ zoom.addEventListener('click', (e) => { if (e.target === zoom) zoom.close(); });
 
 /* ---------- 7. rice husk project: the five steps, drawn ---------- */
 $('.flow').innerHTML = (() => {
-  const I = '#0a1250', B = '#1c40ff', P = '#ff5fa2', st = (c = I, w = 2.6, f = 'none') => `fill="${f}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const I = 'var(--ink)', B = 'var(--field)', P = 'var(--accent)', st = (c = I, w = 2.6, f = 'none') => `fill="${f}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   const cup = `<path d="M26 34V98Q26 106 34 106H86Q94 106 94 98V34" ${st()}/>`, bits = (n, x, y, w, h, c) => Array.from({ length: n }, (_, i) => `<circle cx="${(x + (i * .618 % 1) * w).toFixed(1)}" cy="${(y + (i + .5) / n * h).toFixed(1)}" r="2.6" fill="${c}"/>`).join('');
-  let heap = ''; [6, 5, 4, 2, 1].forEach((n, j) => { for (let i = 0; i < n; i++) heap += `<ellipse cx="${60 + (i - (n - 1) / 2) * 16}" cy="${100 - j * 13}" rx="8.6" ry="4.6" transform="rotate(${(i * 47 + j * 31) % 60 - 30} ${60 + (i - (n - 1) / 2) * 16} ${100 - j * 13})" ${st(I, 2.2, '#eaf0ff')}/>`; });
+  let heap = ''; [6, 5, 4, 2, 1].forEach((n, j) => { for (let i = 0; i < n; i++) heap += `<ellipse cx="${60 + (i - (n - 1) / 2) * 16}" cy="${100 - j * 13}" rx="8.6" ry="4.6" transform="rotate(${(i * 47 + j * 31) % 60 - 30} ${60 + (i - (n - 1) / 2) * 16} ${100 - j * 13})" ${st(I, 2.2, 'var(--light)')}/>`; });
   return [
     ['Rice husk ash', heap],
     ['Leached with alkali', cup + `<path d="M27 54H93V98Q93 105 86 105H34Q27 105 27 98Z" fill="${B}" opacity=".16"/>` + bits(15, 34, 60, 52, 38, I)],
-    ['Filtered and neutralized', `<path d="M22 14H98L68 52V72H52V52Z" ${st(I, 2.6, '#eaf0ff')}/><path d="M36 14L60 44L84 14" ${st(B)}/><path d="M60 78V84M60 90V94" ${st(B, 3)}/><path d="M36 98H84M42 106H78" ${st(B)}/>`],
+    ['Filtered and neutralized', `<path d="M22 14H98L68 52V72H52V52Z" ${st(I, 2.6, 'var(--light)')}/><path d="M36 14L60 44L84 14" ${st(B)}/><path d="M60 78V84M60 90V94" ${st(B, 3)}/><path d="M36 98H84M42 106H78" ${st(B)}/>`],
     ['Silica settles out', cup + `<path d="M27 84Q44 78 60 84T93 84V98Q93 105 86 105H34Q27 105 27 98Z" fill="${P}"/>` + bits(8, 36, 50, 48, 22, P)],
-    ['Mixed with binder, coated on metal', `<path d="M24 22H50V104H24Z" ${st(I, 2.6, '#c5cef5')}/><path d="M70 22H96V104H70Z" ${st(I, 2.6, '#fff')}/><path d="M17 16H31V110H17ZM63 16H77V110H63Z" fill="${P}"/>`],
+    ['Mixed with binder, coated on metal', `<path d="M24 22H50V104H24Z" ${st(I, 2.6, 'var(--quiet)')}/><path d="M70 22H96V104H70Z" ${st(I, 2.6, '#fff')}/><path d="M17 16H31V110H17ZM63 16H77V110H63Z" fill="${P}"/>`],
   ].map(([t, d]) => `<li><svg viewBox="0 0 120 120" aria-hidden="true">${d}</svg>${t}</li>`).join('');
 })();
 
@@ -133,14 +133,14 @@ document.addEventListener('click', async (e) => {
 });
 
 /* ---------- 10. top bar ---------- */
-const bar = $('.bar'), menu = $('.menu'), sections = $$('[data-field]'), links = $$('.bar nav a');
+const bar = $('.bar'), menu = $('.menu'), sections = $$('[data-tone]'), links = $$('.bar nav a');
 function toggleMenu(open) { bar.classList.toggle('open', open); menu.setAttribute('aria-expanded', String(open)); menu.textContent = open ? 'Close' : 'Menu'; html.style.overflow = open ? 'hidden' : ''; }
 menu.addEventListener('click', () => toggleMenu(!bar.classList.contains('open')));
 links.forEach(a => a.addEventListener('click', () => toggleMenu(false)));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.classList.contains('open')) { toggleMenu(false); menu.focus(); } });
 function onScroll() {
   html.classList.toggle('scrolled', scrollY > innerHeight * .45);
-  const here = sections.filter(s => s.getBoundingClientRect().top <= 40).pop() || sections[0]; bar.dataset.on = here.dataset.field;
+  const here = sections.filter(s => s.getBoundingClientRect().top <= 40).pop() || sections[0]; bar.dataset.on = here.dataset.tone;
   const end = scrollY + innerHeight > html.scrollHeight - 12;                     // the last section is short, so count the page bottom as reaching it
   const now = end ? sections.at(-1) : sections.filter(s => s.getBoundingClientRect().top <= innerHeight * .4).pop(); links.forEach(a => { const on = now && a.hash === '#' + now.id; a.classList.toggle('here', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
 }
