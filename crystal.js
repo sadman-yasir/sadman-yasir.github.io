@@ -98,8 +98,12 @@ window.Crystal = (() => {
   // ---------- state ----------
   const C = Colours, tint = C.mix;
   const vivid = (c, k) => { const g = (c[0] + c[1] + c[2]) / 3; return c.map(v => Math.max(0, Math.min(1, g + (v - g) * k))); };   // same colour, a little richer
-  const COL = { la: [...tint(C.quiet, C.white, .55), 1], er: [...vivid(C.accent, 1.45), 1], fe: [...vivid(tint(C.field, C.quiet, .34), 1.7), 1], o: [...tint(C.quiet, C.white, .80), 1] };
-  const TINT = { shadow: tint(C.field, C.white, .06), rim: tint(C.field, C.quiet, .55), far: tint(C.deep, C.field, .30), lo: vivid(tint(C.field, C.quiet, .12), 1.35), hi: vivid(tint(C.quiet, C.white, .06), 1.5), edge: tint(C.quiet, C.white, .35) };
+  let COL, TINT;
+  function paint() {
+    COL = { la: [...tint(C.quiet, C.white, .55), 1], er: [...vivid(C.accent, 1.45), 1], fe: [...vivid(tint(C.field, C.quiet, .34), 1.7), 1], o: [...tint(C.quiet, C.white, .80), 1] };
+    TINT = { shadow: tint(C.field, C.white, .06), rim: tint(C.field, C.quiet, .55), far: tint(C.deep, C.field, .30), lo: vivid(tint(C.field, C.quiet, .12), 1.35), hi: vivid(tint(C.quiet, C.white, .06), 1.5), edge: tint(C.quiet, C.white, .35) };
+  }
+  paint();
   const LEVELS = [0, 4, 8, 12];
   let from = 0, to = 0, mix = 1, spin = -.52, tilt = .30, vs = 0, vt = 0, time = 0, W = 1, H = 1, dpr = 1, pulse = 9, pulseAt = [0, 0, 0], drag = null, clumpAmt = 0, moving = true, visible = false, dirty = true;
   const er = A.map(() => 0), flash = A.map(() => 0);
@@ -204,5 +208,5 @@ window.Crystal = (() => {
     const c = {}; return { id, u: (n) => n in c ? c[n] : (c[n] = gl.getUniformLocation(id, n)) };
   }
   resize(); requestAnimationFrame(frame);
-  return Object.assign(api, { ok: true, set, count: { Fe: Fe.length, O: O.length, A: A.length, perOcta: octa.map(o => o.length) }, setMotion: (on) => { moving = on; dirty = true; }, step: (s) => { resize(); for (let t = 0; t < s; t += 1 / 60) advance(1 / 60); draw(); } });
+  return Object.assign(api, { ok: true, set, recolour: () => { paint(); dirty = true; }, count: { Fe: Fe.length, O: O.length, A: A.length, perOcta: octa.map(o => o.length) }, setMotion: (on) => { moving = on; dirty = true; }, step: (s) => { resize(); for (let t = 0; t < s; t += 1 / 60) advance(1 / 60); draw(); } });
 })();

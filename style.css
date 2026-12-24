@@ -8,9 +8,9 @@
 :root {
   --field: #1f3b54;       /* main colour: first screen, lab skills, contact */
   --deep: #0e1a27;        /* darkest: the paper section */
-  --light: #f4f3f1;       /* reading sections */
+  --light: #f3f5f5;       /* reading sections */
   --ink: #15273a;         /* text on light */
-  --accent: #d9a68f;      /* rose gold, for erbium */
+  --accent: #bbb1ee;      /* lavender, for erbium */
   --quiet: #a8bdce;       /* secondary text on dark */
 
   --white: #fbfaf8;
@@ -24,7 +24,7 @@
   --soft: color-mix(in oklab, var(--ink) 72%, var(--light));       /* secondary text on light */
   --accent-soft: color-mix(in oklab, var(--accent) 72%, white);    /* accent text on dark */
   --accent-wash: color-mix(in srgb, var(--accent) 36%, transparent);
-  --accent-deep: color-mix(in oklab, var(--accent) 48%, #6b1020);  /* accent text on light */
+  --fail: #a3293b;        /* the one failed check in the rebar project */
   --accent-ink: color-mix(in oklab, var(--ink) 88%, black);        /* text on the accent */
   --cut: 14px;            /* size of the cut corners, like a crystal facet */
   --gap: clamp(20px, 5vw, 72px);
@@ -203,7 +203,7 @@ input[type=range]::-moz-range-thumb { width: 34px; height: 34px; border: 0; bord
 .more:hover { text-decoration-color: currentColor; }
 .checks { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; font-weight: 600; }
 .checks li::before { content: ""; display: inline-block; width: .8em; height: .42em; margin-right: .45em; border: solid var(--field); border-width: 0 0 .2em .2em; transform: translateY(-.28em) rotate(-45deg); }
-.checks .no { color: var(--accent-deep); }
+.checks .no { color: var(--fail); }
 .checks .no::before { width: .82em; height: .82em; border: 0; background: linear-gradient(45deg, transparent 42%, currentColor 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, currentColor 42% 58%, transparent 58%); transform: translateY(.06em); }
 
 /* ---------- lab skills ---------- */

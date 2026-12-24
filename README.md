@@ -23,7 +23,7 @@ Plain HTML, CSS and JavaScript. There is no build step: edit a file, commit it, 
 - **Add a lab skill:** in `techniques.js`, copy one entry and change its name and sentence.
 - **Change the web address:** if your GitHub username or domain changes, replace `sadman-yasir.github.io` in `index.html`.
 
-Browsers keep `.css` and `.js` files for about ten minutes. To give everyone a change at once, raise the `?v=3` numbers in `index.html`.
+Browsers keep `.css` and `.js` files for about ten minutes. To give everyone a change at once, raise the `?v=4` numbers in `index.html`.
 
 ## Credits
 

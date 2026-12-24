@@ -15,12 +15,12 @@ window.Lattice = (() => {
 
   // ---------- colours for each kind of section, made from the site colours (r, g, b, strength) ----------
   const C = Colours, mix = C.mix;
-  const PALETTES = {
+  const palettes = () => ({
     main:  { shade: [...mix(C.field, C.deep, .85), .42], light: [...mix(C.field, C.quiet, .80), .20], glint: [...mix(C.quiet, C.white, .38), .95], la: [...mix(C.field, C.quiet, .70), .58], er: [...C.accent, 1], line: [...mix(C.quiet, C.white, .25), .16] },
     deep:  { shade: [...mix(C.deep, C.black, .7), .34], light: [...mix(C.deep, C.quiet, .55), .12], glint: [...C.quiet, .85], la: [...mix(C.deep, C.quiet, .45), .32], er: [...C.accent, .46], line: [...C.quiet, .09] },
     light: { shade: [...mix(C.light, C.ink, .5), .075], light: [...C.white, .75], glint: [...C.white, .9], la: [...mix(C.light, C.ink, .16), .36], er: [...mix(C.accent, C.light, .1), .50], line: [...C.ink, .06] },
-  };
-  const NAMES = Object.keys(PALETTES), MAX = 8;
+  });
+  const NAMES = Object.keys(palettes()), MAX = 8;
 
   const HEAD = `#version 300 es
   precision highp float;
@@ -177,8 +177,12 @@ window.Lattice = (() => {
     return Math.max(n, 1);
   }
 
-  const flat = (key) => new Float32Array(NAMES.flatMap(n => PALETTES[n][key]));
-  const packed = { uShade: flat('shade'), uLight: flat('light'), uGlint: flat('glint'), uLa: flat('la'), uEr: flat('er'), uLine: flat('line') };
+  let packed;
+  function paint() {                                      // hand the colours to the graphics card
+    const all = palettes(), flat = (key) => new Float32Array(NAMES.flatMap(n => all[n][key]));
+    packed = { uShade: flat('shade'), uLight: flat('light'), uGlint: flat('glint'), uLa: flat('la'), uEr: flat('er'), uLine: flat('line') };
+  }
+  paint();
   function use(p, count) {
     gl.useProgram(p.id); gl.uniform2f(p.u('uRes'), W, H); gl.uniform1fv(p.u('uEdge[0]'), edges); gl.uniform1iv(p.u('uPal[0]'), pals);
     gl.uniform1i(p.u('uCount'), count); gl.uniform4fv(p.u('uQuiet[0]'), quietData);
@@ -241,6 +245,7 @@ window.Lattice = (() => {
     pulse: (x, y, s = 28) => { if (moving) poke(x, y, s, 2.6); },
     setMotion: (on) => { moving = on; if (!on) { u.fill(0); v.fill(0); } dirty = true; },
     refresh: () => { measure(); dirty = true; },
+    recolour: () => { paint(); dirty = true; },
     step: (seconds) => { for (let t = 0; t < seconds; t += DT) advance(); measure(); draw(); api.onframe && api.onframe(); },     // used for testing still frames
   });
   resize(); measure(); requestAnimationFrame(frame);
