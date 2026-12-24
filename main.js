@@ -141,7 +141,8 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.classList.con
 function onScroll() {
   html.classList.toggle('scrolled', scrollY > innerHeight * .45);
   const here = sections.filter(s => s.getBoundingClientRect().top <= 40).pop() || sections[0]; bar.dataset.on = here.dataset.field;
-  const now = sections.filter(s => s.getBoundingClientRect().top <= innerHeight * .4).pop(); links.forEach(a => { const on = now && a.hash === '#' + now.id; a.classList.toggle('here', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
+  const end = scrollY + innerHeight > html.scrollHeight - 12;                     // the last section is short, so count the page bottom as reaching it
+  const now = end ? sections.at(-1) : sections.filter(s => s.getBoundingClientRect().top <= innerHeight * .4).pop(); links.forEach(a => { const on = now && a.hash === '#' + now.id; a.classList.toggle('here', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
 }
 addEventListener('scroll', onScroll, { passive: true });
 
